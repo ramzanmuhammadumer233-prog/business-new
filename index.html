@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LocalConnect — Discover Top Local Businesses</title>
+  
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind & Custom CSS Configuration -->
+  <style>
+    :root {
+      --background: 0 0% 100%;
+      --foreground: 222.2 84% 4.9%;
+      --primary: 221.2 83.2% 53.3%;
+      --primary-foreground: 210 40% 98%;
+      --muted: 210 40% 96.1%;
+      --muted-foreground: 215.4 16.3% 46.9%;
+      --border: 214.3 31.8% 91.4%;
+    }
+    body { 
+      font-family: 'Inter', sans-serif; 
+      background-color: hsl(var(--background));
+      color: hsl(var(--foreground));
+    }
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .card-hover { transition: all 0.2s ease-in-out; }
+    .card-hover:hover { 
+      transform: translateY(-4px); 
+      box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.15); 
+      border-color: hsl(var(--primary) / 0.3);
+    }
+  </style>
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            border: "hsl(var(--border))",
+            background: "hsl(var(--background))",
+            foreground: "hsl(var(--foreground))",
+            primary: { DEFAULT: "hsl(var(--primary))", foreground: "hsl(var(--primary-foreground))" },
+            muted: { DEFAULT: "hsl(var(--muted))", foreground: "hsl(var(--muted-foreground))" }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- Navbar (Visible on all pages) -->
+  <header class="sticky top-0 z-50 w-full border-b border-border bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-between">
+      <div class="flex items-center gap-6 md:gap-10">
+        <a href="#/" class="flex items-center space-x-2">
+          <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
+            <i data-lucide="map-pin" class="h-5 w-5 text-white"></i>
+          </div>
+          <span class="inline-block font-bold text-xl tracking-tight text-slate-900">LocalConnect</span>
+        </a>
+        <nav class="hidden md:flex gap-6">
+          <a href="#/listings" class="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors">Browse Businesses</a>
+          <a href="#/" class="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors">Categories</a>
+        </nav>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="#/listings" class="hidden sm:flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-primary transition-colors">
+          <i data-lucide="search" class="w-4 h-4"></i> Search
+        </a>
+        <button class="hidden sm:inline-flex bg-primary text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-600 transition-colors shadow-sm">
+          Add Business
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-grow">
+
+    <!-- 1. HOME VIEW -->
+    <div id="view-home" class="view active">
+      <!-- Hero Section -->
+      <section class="relative pt-24 pb-32 overflow-hidden bg-slate-950">
+        <div class="absolute inset-0 z-0">
+          <img src="https://vibe.filesafe.space/1774804998763988977/assets/5bc42173-1a41-4ad5-a732-67d421ff2d4a.png" alt="City background" class="w-full h-full object-cover object-center">
+          <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-black/70 to-black/80"></div>
+        </div>
+        <div class="max-w-7xl relative z-10 mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <div class="mb-6 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/20 text-blue-100 border border-primary/50 backdrop-blur-md text-sm font-medium">
+            <i data-lucide="star" class="w-4 h-4 text-yellow-400 fill-yellow-400"></i> Discover the best of your city
+          </div>
+          <h1 class="text-4xl md:text-6xl lg:text-7xl font-extrabold text-white tracking-tight mb-6 drop-shadow-lg max-w-4xl mx-auto leading-tight">
+            Find local professionals <br class="hidden md:block" />
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-primary">you can trust</span>
+          </h1>
+          <p class="text-xl md:text-2xl text-slate-200 mb-10 max-w-2xl mx-auto font-medium drop-shadow-md">
+            From top-rated restaurants to reliable home services, LocalConnect helps you discover the best businesses in your neighborhood.
+          </p>
+          
+          <!-- Search Box -->
+          <div class="max-w-4xl mx-auto bg-white/10 backdrop-blur-md p-2 rounded-2xl border border-white/20 shadow-2xl">
+            <div class="flex flex-col md:flex-row gap-2 bg-white rounded-xl p-2">
+              <div class="flex-1 flex items-center px-4 py-2 border-b md:border-b-0 md:border-r border-slate-200">
+                <i data-lucide="search" class="w-5 h-5 text-slate-400 mr-3"></i>
+                <input type="text" placeholder="What are you looking for?" class="w-full bg-transparent border-none focus:outline-none text-slate-900 py-2 text-lg placeholder:text-slate-500">
+              </div>
+              <div class="flex-1 flex items-center px-4 py-2">
+                <i data-lucide="map-pin" class="w-5 h-5 text-slate-400 mr-3"></i>
+                <input type="text" placeholder="Location (e.g. San Francisco)" class="w-full bg-transparent border-none focus:outline-none text-slate-900 py-2 text-lg placeholder:text-slate-500">
+              </div>
+              <a href="#/listings" class="bg-primary text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-600 transition-colors flex items-center justify-center text-lg shadow-md">
+                Search
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Categories -->
+      <section class="py-20 bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex justify-between items-end mb-10">
+            <div>
+              <h2 class="text-3xl font-bold tracking-tight text-slate-900 mb-2">Browse Categories</h2>
+              <p class="text-slate-500 text-lg">Find the right service for your needs</p>
+            </div>
+            <a href="#/listings" class="hidden sm:flex items-center text-primary font-medium hover:underline">
+              View all <i data-lucide="arrow-right" class="ml-1 w-4 h-4"></i>
+            </a>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4" id="home-categories">
+            <!-- Injected via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Featured -->
+      <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="mb-10">
+            <h2 class="text-3xl font-bold tracking-tight text-slate-900 mb-2">Featured Businesses</h2>
+            <p class="text-slate-500 text-lg">Top-rated spots in your area</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="home-featured">
+            <!-- Injected via JS -->
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 2. LISTINGS VIEW -->
+    <div id="view-listings" class="view">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="mb-8 border-b border-border pb-6">
+          <div class="text-sm text-slate-500 mb-2 font-medium">
+            <a href="#/" class="hover:text-primary">Home</a> <span class="mx-2">›</span> <span class="text-slate-900">Search Results</span>
+          </div>
+          <h1 class="text-3xl font-bold text-slate-900 mb-2">All Businesses</h1>
+          <p class="text-slate-500 text-lg">Discover top-rated places in your area.</p>
+        </div>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+          <!-- Sidebar Filters -->
+          <div class="hidden lg:block col-span-1">
+            <div class="bg-white p-6 rounded-xl border border-border shadow-sm sticky top-24">
+              <h3 class="font-bold text-lg mb-6 flex items-center gap-2 border-b pb-4"><i data-lucide="filter" class="w-5 h-5"></i> Filters</h3>
+              <div class="space-y-6">
+                <div>
+                  <h4 class="font-medium text-sm mb-3 text-slate-900">Categories</h4>
+                  <div class="space-y-3 text-sm text-slate-600" id="filter-categories">
+                    <!-- Injected via JS -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Results -->
+          <div class="col-span-1 lg:col-span-3">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="listings-grid">
+              <!-- Injected via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. BUSINESS DETAIL VIEW -->
+    <div id="view-detail" class="view">
+      <div id="detail-content">
+        <!-- Injected via JS -->
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="w-full border-t border-border bg-white mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+      <div class="grid grid-cols-1 gap-8 md:grid-cols-4 lg:gap-12">
+        <div class="space-y-4">
+          <a href="#/" class="flex items-center space-x-2">
+            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
+              <i data-lucide="map-pin" class="h-5 w-5 text-white"></i>
+            </div>
+            <span class="inline-block font-bold text-xl tracking-tight text-slate-900">LocalConnect</span>
+          </a>
+          <p class="text-sm text-slate-500 leading-relaxed">
+            Discover the best local businesses, read authentic reviews, and connect with professionals in your area.
+          </p>
+        </div>
+        <div>
+          <h3 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-900">Discover</h3>
+          <ul class="space-y-3">
+            <li><a href="#/listings" class="text-sm text-slate-500 hover:text-primary transition-colors">Restaurants</a></li>
+            <li><a href="#/listings" class="text-sm text-slate-500 hover:text-primary transition-colors">Home Services</a></li>
+            <li><a href="#/listings" class="text-sm font-medium text-primary hover:underline">View All &rarr;</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-900">For Businesses</h3>
+          <ul class="space-y-3">
+            <li><a href="#" class="text-sm text-slate-500 hover:text-primary transition-colors">Claim your Business</a></li>
+            <li><a href="#" class="text-sm text-slate-500 hover:text-primary transition-colors">Add a Business</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-900">Legal</h3>
+          <ul class="space-y-3">
+            <li><a href="#" class="text-sm text-slate-500 hover:text-primary transition-colors">Privacy Policy</a></li>
+            <li><a href="#" class="text-sm text-slate-500 hover:text-primary transition-colors">Terms of Service</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="mt-12 border-t border-border pt-8 flex flex-col md:flex-row items-center justify-between text-sm text-slate-500">
+        <p>&copy; 2026 LocalConnect Inc. All rights reserved.</p>
+        <p class="mt-4 md:mt-0">Made with <span class="text-red-500">♥</span> for local communities</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // --- DATA ---
+    const categories = [
+      { name: "Restaurants", icon: "utensils" }, { name: "Home Services", icon: "home" },
+      { name: "Auto Repair", icon: "wrench" }, { name: "Beauty & Spas", icon: "scissors" },
+      { name: "Health & Medical", icon: "heart-pulse" }, { name: "Professional", icon: "briefcase" },
+      { name: "Pets", icon: "dog" }, { name: "Real Estate", icon: "building" }
+    ];
+
+    const businesses = [
+      {
+        id: "1", name: "Joe's Plumbing & Heating", category: "Home Services", rating: 4.8, reviews: 124, priceRange: "$$",
+        address: "123 Main St", city: "San Francisco", phone: "(555) 123-4567", hours: "8:00 AM - 6:00 PM",
+        image: "https://vibe.filesafe.space/1774804998763988977/assets/11552eca-c992-4b68-bfae-bc2abc07fbe4.jpg", featured: true,
+        description: "Family-owned plumbing service with over 20 years of experience. We handle everything from leaky faucets to full system installations."
+      },
+      {
+        id: "2", name: "Bella Italia Ristorante", category: "Restaurants", rating: 4.9, reviews: 342, priceRange: "$$$",
+        address: "456 Oak Ave", city: "San Francisco", phone: "(555) 987-6543", hours: "5:00 PM - 10:00 PM",
+        image: "https://vibe.filesafe.space/1774804998763988977/assets/8c33eb55-684d-4153-8977-becd89768ecd.jpg", featured: true,
+        description: "Authentic Italian cuisine made with recipes passed down through generations. Enjoy our homemade pasta and wood-fired pizzas."
+      },
+      {
+        id: "3", name: "Precision Auto Care", category: "Auto Repair", rating: 4.7, reviews: 89, priceRange: "$$",
+        address: "789 Pine Blvd", city: "San Francisco", phone: "(555) 456-7890", hours: "7:30 AM - 5:30 PM",
+        image: "https://vibe.filesafe.space/1774804998763988977/assets/3129b5f3-2f98-4066-8f93-b93414735fd6.jpg", featured: true,
+        description: "Full-service auto repair shop specializing in diagnostics, brake repair, and routine maintenance for all makes and models."
+      },
+      {
+        id: "4", name: "Serenity Spa", category: "Beauty & Spas", rating: 4.9, reviews: 215, priceRange: "$$$",
+        address: "321 Wellness Way", city: "San Francisco", phone: "(555) 222-3333", hours: "9:00 AM - 8:00 PM",
+        image: "https://vibe.filesafe.space/1774804998763988977/assets/dee4605c-2c6c-4fe9-ba9f-0bb9d7e0f2be.jpg", featured: false,
+        description: "A peaceful retreat offering massages, facials, and holistic wellness treatments to rejuvenate your mind and body."
+      }
+    ];
+
+    // --- RENDER LOGIC ---
+    function generateCardHTML(b) {
+      return `
+        <a href="#/business/${b.id}" class="block bg-white rounded-xl border border-border overflow-hidden card-hover flex flex-col h-full group">
+          <div class="relative h-56 bg-slate-100 overflow-hidden">
+            <img src="${b.image}" alt="${b.name}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+            ${b.featured ? '<span class="absolute top-3 left-3 bg-primary text-white text-xs font-bold px-2.5 py-1 rounded-md shadow-sm">Featured</span>' : ''}
+          </div>
+          <div class="p-5 flex flex-col flex-grow">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="font-bold text-lg text-slate-900 group-hover:text-primary transition-colors line-clamp-1">${b.name}</h3>
+              <div class="flex items-center gap-1 bg-slate-100 px-2 py-1 rounded text-xs font-bold text-slate-800 shrink-0">
+                <i data-lucide="star" class="w-3 h-3 text-yellow-500 fill-yellow-500"></i> ${b.rating}
+              </div>
+            </div>
+            <p class="text-sm text-slate-500 mb-4 font-medium">${b.category} <span class="mx-1">•</span> ${b.priceRange}</p>
+            <div class="space-y-2 text-sm text-slate-600 mt-auto">
+              <div class="flex items-start gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-slate-400 mt-0.5"></i> <span class="line-clamp-1">${b.address}, ${b.city}</span></div>
+              <div class="flex items-start gap-2"><i data-lucide="clock" class="w-4 h-4 text-slate-400 mt-0.5"></i> <span>${b.hours}</span></div>
+            </div>
+          </div>
+        </a>
+      `;
+    }
+
+    function renderApp() {
+      // Home Categories
+      document.getElementById('home-categories').innerHTML = categories.map(c => `
+        <a href="#/listings" class="flex flex-col items-center justify-center p-6 bg-white rounded-xl border border-border shadow-sm hover:border-primary/30 hover:shadow-md transition-all group text-center">
+          <div class="w-12 h-12 bg-blue-50 text-primary rounded-full flex items-center justify-center mb-4 group-hover:bg-primary group-hover:text-white transition-colors">
+            <i data-lucide="${c.icon}" class="w-6 h-6"></i>
+          </div>
+          <span class="font-medium text-sm text-slate-700 group-hover:text-slate-900">${c.name}</span>
+        </a>
+      `).join('');
+
+      // Listings Categories Filter
+      document.getElementById('filter-categories').innerHTML = categories.map(c => `
+        <label class="flex items-center gap-3 cursor-pointer group">
+          <input type="checkbox" class="w-4 h-4 text-primary rounded border-slate-300 focus:ring-primary"> 
+          <span class="text-slate-700 group-hover:text-primary transition-colors">${c.name}</span>
+        </label>
+      `).join('');
+
+      // Cards
+      document.getElementById('home-featured').innerHTML = businesses.filter(b => b.featured).slice(0, 3).map(generateCardHTML).join('');
+      document.getElementById('listings-grid').innerHTML = businesses.map(generateCardHTML).join('');
+    }
+
+    function renderDetail(id) {
+      const b = businesses.find(x => x.id === id) || businesses[0];
+      document.getElementById('detail-content').innerHTML = `
+        <div class="relative h-[40vh] min-h-[350px] bg-slate-900">
+          <img src="${b.image}" class="w-full h-full object-cover opacity-50">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent"></div>
+          <div class="absolute bottom-0 left-0 w-full p-8 pb-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div class="flex items-center gap-3 mb-4">
+                <span class="bg-primary text-white px-3 py-1 rounded-md text-sm font-semibold shadow-sm">${b.category}</span>
+                <span class="text-white/80 font-medium">${b.priceRange}</span>
+              </div>
+              <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 tracking-tight">${b.name}</h1>
+              <div class="flex flex-wrap items-center gap-x-8 gap-y-4 text-white/90 font-medium text-lg">
+                <div class="flex items-center gap-2"><i data-lucide="star" class="w-6 h-6 text-yellow-400 fill-yellow-400"></i> <span class="font-bold text-xl">${b.rating}</span> <span class="text-white/70 font-normal">(${b.reviews} reviews)</span></div>
+                <div class="flex items-center gap-2"><i data-lucide="map-pin" class="w-5 h-5 text-primary"></i> ${b.city}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+            <div class="lg:col-span-2 space-y-10">
+              <section>
+                <h2 class="text-2xl font-bold mb-4 text-slate-900">About ${b.name}</h2>
+                <p class="text-lg text-slate-600 leading-relaxed">${b.description}</p>
+              </section>
+            </div>
+            <div class="lg:col-span-1">
+              <div class="bg-white p-6 rounded-2xl border border-border shadow-sm sticky top-24">
+                <h3 class="font-bold text-xl mb-6 text-slate-900">Contact & Info</h3>
+                <div class="space-y-6 text-slate-700">
+                  <div class="flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-primary shrink-0"><i data-lucide="phone" class="w-5 h-5"></i></div>
+                    <div><div class="text-sm text-slate-500 font-medium mb-1">Phone Number</div><div class="font-semibold text-slate-900">${b.phone}</div></div>
+                  </div>
+                  <div class="flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-primary shrink-0"><i data-lucide="map-pin" class="w-5 h-5"></i></div>
+                    <div><div class="text-sm text-slate-500 font-medium mb-1">Address</div><div class="font-semibold text-slate-900">${b.address}<br>${b.city}</div></div>
+                  </div>
+                </div>
+                <button class="w-full bg-primary text-white font-bold py-3.5 rounded-xl mt-8 shadow-sm hover:bg-blue-600 transition-all">Book an Appointment</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- ROUTER ---
+    function handleRoute() {
+      const hash = window.location.hash || '#/';
+      document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+      
+      if (hash === '#/') document.getElementById('view-home').classList.add('active');
+      else if (hash === '#/listings') document.getElementById('view-listings').classList.add('active');
+      else if (hash.startsWith('#/business/')) {
+        document.getElementById('view-detail').classList.add('active');
+        renderDetail(hash.split('/')[2]);
+      }
+      
+      window.scrollTo(0, 0);
+      setTimeout(() => { if (window.lucide) window.lucide.createIcons(); }, 0);
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      renderApp();
+      handleRoute();
+    });
+    window.addEventListener('hashchange', handleRoute);
+  </script>
+</body>
+</html>
